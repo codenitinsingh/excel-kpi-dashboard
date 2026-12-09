@@ -140,6 +140,27 @@ async def decode_shared_dashboard(token: str) -> JSONResponse:
         raise HTTPException(status_code=400, detail="Invalid or corrupted share link.") from exc
 
 
+@app.get("/api/sample/export")
+async def export_sample_workbook_get(export_format: str = "xlsm") -> Response:
+    """Direct GET download link for the sample KPI workbook (.xlsm or .xlsx)."""
+    table, analysis = analyze_dataset(SAMPLE_CSV_DATA, filename="Q1_2026_SaaS_Sales.csv")
+    fmt = "xlsx" if export_format.lower() == "xlsx" else "xlsm"
+    out_bytes = export_dashboard_workbook(table=table, analysis=analysis, export_format=fmt)
+    media_type = (
+        "application/vnd.ms-excel.sheet.macroEnabled.12"
+        if fmt == "xlsm"
+        else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    return Response(
+        content=out_bytes,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="Sample_KPI_Dashboard.{fmt}"',
+            "X-Export-Format": fmt,
+        },
+    )
+
+
 @app.post("/api/export")
 async def export_excel_endpoint(
     file: Annotated[Optional[UploadFile], File()] = None,

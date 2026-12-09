@@ -3,7 +3,8 @@ Option Explicit
 
 ' ============================================================================
 ' KPI_Builder - Offline Excel KPI Dashboard Automation Engine
-' Works inside KPI_Builder.xlam (Add-in) and exported .xlsm workbooks.
+' Links Sheet 1 ("Dashboard") dynamically to Sheet 2 ("Raw_Data")
+' using standard offline Excel formulas (SUM, AVERAGE, SUMIFS, COUNTIFS, INDEX/MATCH).
 ' ============================================================================
 
 Public Sub RunKPIBuilderRibbon(control As Object)
@@ -67,10 +68,10 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
     If catCol = 0 Then catCol = 1
 
     defaultTitle = DeriveDefaultTitle(wb)
-    defaultSubtitle = "Auto-generated offline KPI summary from sheet '" & srcWs.Name & "'"
+    defaultSubtitle = "Auto-generated offline KPI summary linked to '" & srcWs.Name & "'"
 
-    If WorksheetExists(wb, "KPI_Dashboard") Then
-        Set dashWs = wb.Worksheets("KPI_Dashboard")
+    If WorksheetExists(wb, "Dashboard") Then
+        Set dashWs = wb.Worksheets("Dashboard")
         If Trim$(CStr(dashWs.Range("B2").Value)) <> "" Then defaultTitle = CStr(dashWs.Range("B2").Value)
         If Trim$(CStr(dashWs.Range("B3").Value)) <> "" Then defaultSubtitle = CStr(dashWs.Range("B3").Value)
     End If
@@ -90,22 +91,22 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
         customSubtitle = defaultSubtitle
     End If
 
-    If WorksheetExists(wb, "KPI_Dashboard") Then
-        Set dashWs = wb.Worksheets("KPI_Dashboard")
+    If WorksheetExists(wb, "Dashboard") Then
+        Set dashWs = wb.Worksheets("Dashboard")
         dashWs.Cells.Clear
         Do While dashWs.ChartObjects.Count > 0
             dashWs.ChartObjects(1).Delete
         Loop
     Else
         Set dashWs = wb.Worksheets.Add(Before:=wb.Worksheets(1))
-        dashWs.Name = "KPI_Dashboard"
+        dashWs.Name = "Dashboard"
     End If
 
     dashWs.Activate
     ActiveWindow.DisplayGridlines = False
 
     ' Banner Title & Subtitle
-    With dashWs.Range("B2:H2")
+    With dashWs.Range("B2:I2")
         .Merge
         .Value = customTitle
         .Font.Name = "Calibri"
@@ -117,7 +118,7 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
         .RowHeight = 36
     End With
 
-    With dashWs.Range("B3:H3")
+    With dashWs.Range("B3:I3")
         .Merge
         .Value = customSubtitle
         .Font.Name = "Calibri"
@@ -137,12 +138,6 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
     numRangeRef = "'" & srcWs.Name & "'!" & colLetterNum & dataStart & ":" & colLetterNum & lastRow
     catRangeRef = "'" & srcWs.Name & "'!" & colLetterCat & dataStart & ":" & colLetterCat & lastRow
 
-    ' 4 KPI Summary Cards
-    CreateKPICard dashWs, "B5", "Total " & CStr(srcWs.Cells(headerRow, numCol).Value), "=SUM(" & numRangeRef & ")", "#,##0.00"
-    CreateKPICard dashWs, "D5", "Average " & CStr(srcWs.Cells(headerRow, numCol).Value), "=AVERAGE(" & numRangeRef & ")", "#,##0.00"
-    CreateKPICard dashWs, "F5", "Peak Value", "=MAX(" & numRangeRef & ")", "#,##0.00"
-    CreateKPICard dashWs, "H5", "Cleaned Records", "=COUNTA(" & catRangeRef & ")", "#,##0"
-
     ' Unique category summary table using Scripting.Dictionary
     Set catDict = CreateObject("Scripting.Dictionary")
     cleanCount = 0
@@ -161,7 +156,7 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
     With dashWs.Range("B9:E9")
         .Font.Bold = True
         .Font.Color = RGB(255, 255, 255)
-        .Interior.Color = RGB(37, 99, 235)
+        .Interior.Color = RGB(79, 70, 229)
         .RowHeight = 22
     End With
 
@@ -180,27 +175,36 @@ Public Sub BuildOrRefreshKPIDashboard(Optional ByVal PromptForHeadings As Boolea
         dashWs.Cells(outRow, 5).Formula = "=IFERROR(C" & outRow & "/$B$6,0)"
         dashWs.Cells(outRow, 5).NumberFormat = "0.0%"
         If r Mod 2 = 1 Then
-            dashWs.Range("B" & outRow & ":E" & outRow).Interior.Color = RGB(241, 245, 249)
+            dashWs.Range("B" & outRow & ":E" & outRow).Interior.Color = RGB(238, 242, 255)
         End If
     Next r
 
     Dim tblLastRow As Long
     tblLastRow = 10 + maxCats
 
-    ' Add native chart
-    Set chartObj = dashWs.ChartObjects.Add(Left:=dashWs.Range("F9").Left, Top:=dashWs.Range("F9").Top, Width:=430, Height:=270)
+    ' 4 Multi-Color KPI Cards using standard offline formulas (SUM, AVERAGE, INDEX/MATCH, COUNTA)
+    CreateKPICard dashWs, "B5", "Total " & CStr(srcWs.Cells(headerRow, numCol).Value), "=SUM(" & numRangeRef & ")", "#,##0.00", RGB(5, 150, 105), RGB(236, 253, 245)
+    CreateKPICard dashWs, "D5", "Average " & CStr(srcWs.Cells(headerRow, numCol).Value), "=AVERAGE(" & numRangeRef & ")", "#,##0.00", RGB(124, 58, 237), RGB(245, 243, 255)
+    CreateKPICard dashWs, "F5", "Top " & CStr(srcWs.Cells(headerRow, catCol).Value), "=INDEX(B10:B" & tblLastRow & ",MATCH(MAX(C10:C" & tblLastRow & "),C10:C" & tblLastRow & ",0))", "@", RGB(217, 119, 6), RGB(255, 251, 235)
+    CreateKPICard dashWs, "H5", "Cleaned Records", "=COUNTA(" & catRangeRef & ")", "#,##0", RGB(225, 29, 72), RGB(255, 241, 242)
+
+    ' Multi-color native chart
+    Set chartObj = dashWs.ChartObjects.Add(Left:=dashWs.Range("G9").Left, Top:=dashWs.Range("G9").Top, Width:=430, Height:=270)
     With chartObj.Chart
         .ChartType = xlColumnClustered
         .SetSourceData Source:=dashWs.Range("B9:C" & tblLastRow)
         .HasTitle = True
         .ChartTitle.Text = CStr(srcWs.Cells(headerRow, numCol).Value) & " by " & CStr(srcWs.Cells(headerRow, catCol).Value)
         .HasLegend = False
+        On Error Resume Next
+        .SeriesCollection(1).VaryByCategories = True
+        On Error GoTo ErrHandler
     End With
 
     dashWs.Columns("B:I").AutoFit
     dashWs.Columns("B:I").ColumnWidth = 20
 
-    MsgBox "KPI Dashboard updated successfully (" & cleanCount & " rows analyzed).", vbInformation, "KPI Studio"
+    MsgBox "KPI Dashboard updated successfully (" & cleanCount & " rows linked to '" & srcWs.Name & "').", vbInformation, "KPI Studio"
 
 CleanExit:
     Application.DisplayAlerts = True
@@ -219,26 +223,32 @@ ErrHandler:
     MsgBox "KPI Builder Error (" & Err.Number & "): " & Err.Description, vbCritical, "KPI Studio"
 End Sub
 
-Private Sub CreateKPICard(ws As Worksheet, topLeft As String, labelText As String, formulaText As String, numFmt As String)
+Private Sub CreateKPICard(ws As Worksheet, topLeft As String, labelText As String, formulaText As String, numFmt As String, headerColor As Long, bodyColor As Long)
     Dim rngLabel As Range, rngVal As Range
     Set rngLabel = ws.Range(topLeft)
     Set rngVal = rngLabel.Offset(1, 0)
 
-    rngLabel.Value = labelText
-    rngLabel.Font.Size = 10
-    rngLabel.Font.Bold = True
-    rngLabel.Font.Color = RGB(100, 116, 139)
-    rngLabel.Interior.Color = RGB(248, 250, 252)
+    With ws.Range(rngLabel, rngLabel.Offset(0, 1))
+        .Merge
+        .Value = labelText
+        .Font.Size = 10
+        .Font.Bold = True
+        .Font.Color = RGB(255, 255, 255)
+        .Interior.Color = headerColor
+    End With
 
-    rngVal.Formula = formulaText
-    rngVal.NumberFormat = numFmt
-    rngVal.Font.Size = 16
-    rngVal.Font.Bold = True
-    rngVal.Font.Color = RGB(15, 23, 42)
-    rngVal.Interior.Color = RGB(248, 250, 252)
-    rngVal.RowHeight = 28
+    With ws.Range(rngVal, rngVal.Offset(0, 1))
+        .Merge
+        .Formula = formulaText
+        .NumberFormat = numFmt
+        .Font.Size = 15
+        .Font.Bold = True
+        .Font.Color = RGB(15, 23, 42)
+        .Interior.Color = bodyColor
+        .RowHeight = 28
+    End With
 
-    ws.Range(rngLabel, rngVal).Borders.Color = RGB(203, 213, 225)
+    ws.Range(rngLabel, rngVal.Offset(0, 1)).Borders.Color = RGB(203, 213, 225)
 End Sub
 
 Private Function WorksheetExists(wb As Workbook, nameText As String) As Boolean
@@ -254,12 +264,16 @@ End Function
 
 Private Function FindSourceWorksheet(wb As Workbook) As Worksheet
     Dim ws As Worksheet
+    If WorksheetExists(wb, "Raw_Data") Then
+        Set FindSourceWorksheet = wb.Worksheets("Raw_Data")
+        Exit Function
+    End If
     If WorksheetExists(wb, "Cleaned_Data") Then
         Set FindSourceWorksheet = wb.Worksheets("Cleaned_Data")
         Exit Function
     End If
     For Each ws In wb.Worksheets
-        If StrComp(ws.Name, "KPI_Dashboard", vbTextCompare) <> 0 Then
+        If StrComp(ws.Name, "Dashboard", vbTextCompare) <> 0 And StrComp(ws.Name, "KPI_Dashboard", vbTextCompare) <> 0 Then
             Set FindSourceWorksheet = ws
             Exit Function
         End If

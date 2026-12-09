@@ -109,13 +109,20 @@ def test_export_xlsm_embeds_vba_charts_and_custom_headings(client: TestClient) -
         assert "xl/vbaProject.bin" in names
 
     wb = openpyxl.load_workbook(io.BytesIO(resp.content), keep_vba=True)
-    dash = wb["KPI_Dashboard"]
+    assert wb.sheetnames == ["Dashboard", "Raw_Data"]
+    assert wb.calculation.fullCalcOnLoad is True
+    dash = wb["Dashboard"]
     assert dash["B2"].value == "Executive North vs South Revenue"
     assert dash["B3"].value == "Custom Inline Edited Subtitle"
     assert dash["B5"].value == "Net Revenue (USD)"
-    assert str(dash["B6"].value).startswith("=SUM(")
+    assert str(dash["B6"].value) == "=SUM(Raw_Data!C2:C4)"
+    assert str(dash["D6"].value) == "=AVERAGE(Raw_Data!C2:C4)"
+    assert str(dash["F6"].value).startswith("=INDEX(B10:B")
+    assert "MATCH(MAX(" in str(dash["F6"].value)
+    assert str(dash["C10"].value).startswith("=SUMIFS(Raw_Data!")
+    assert str(dash["D10"].value).startswith("=COUNTIFS(Raw_Data!")
+    assert str(dash["C15"].value).startswith("=SUMIFS(Raw_Data!")
     assert len(dash._charts) == 2
-    assert "Cleaned_Data" in wb.sheetnames
     wb.close()
 
 

@@ -33,6 +33,18 @@ const waModal = document.getElementById('waModal');
 const closeWaModal = document.getElementById('closeWaModal');
 const waPreviewText = document.getElementById('waPreviewText');
 
+const CARD_THEMES = ['theme-emerald', 'theme-violet', 'theme-amber', 'theme-rose'];
+const BAR_PALETTE = [
+  '#10b981',
+  '#3b82f6',
+  '#f59e0b',
+  '#8b5cf6',
+  '#ec4899',
+  '#06b6d4',
+  '#f97316',
+  '#84cc16',
+];
+
 let currentFile = null;
 let currentIsSample = false;
 let currentAnalysis = null;
@@ -95,7 +107,7 @@ function renderLineChart(container, labels, values) {
   }).join('');
 
   const circles = pts.map((p) => (
-    `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#60a5fa" stroke="#0f172a" stroke-width="2">
+    `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#22d3ee" stroke="#0f172a" stroke-width="2">
        <title>${escapeHtml(p.lbl)}: ${formatNum(p.v)}</title>
      </circle>`
   )).join('');
@@ -109,14 +121,18 @@ function renderLineChart(container, labels, values) {
   container.innerHTML = `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Trend chart">
       <defs>
+        <linearGradient id="trendLineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#06b6d4" />
+          <stop offset="100%" stop-color="#8b5cf6" />
+        </linearGradient>
         <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38" />
-          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+          <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.03" />
         </linearGradient>
       </defs>
       ${gridLines}
       <path d="${areaPath}" fill="url(#trendFill)" />
-      <path d="${linePath}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="${linePath}" fill="none" stroke="url(#trendLineGrad)" stroke-width="3" stroke-linejoin="round" />
       ${circles}
       ${xLabels}
     </svg>`;
@@ -142,12 +158,13 @@ function renderBarChart(container, breakdown) {
     const y = padT + idx * rowH + 4;
     const bh = Math.max(10, rowH - 8);
     const bw = Math.max(2, (item.total / maxVal) * barAreaW);
+    const color = BAR_PALETTE[idx % BAR_PALETTE.length];
     return `
-      <text x="${padL - 8}" y="${y + bh / 2 + 4}" text-anchor="end" fill="#cbd5e1" font-size="11">${escapeHtml(item.category.slice(0, 14))}</text>
-      <rect x="${padL}" y="${y}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="#3b82f6">
+      <text x="${padL - 8}" y="${y + bh / 2 + 4}" text-anchor="end" fill="#e2e8f0" font-size="11">${escapeHtml(item.category.slice(0, 14))}</text>
+      <rect x="${padL}" y="${y}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${color}">
         <title>${escapeHtml(item.category)}: ${formatNum(item.total)} (${item.sharePct}%)</title>
       </rect>
-      <text x="${(padL + bw + 6).toFixed(1)}" y="${y + bh / 2 + 4}" fill="#94a3b8" font-size="10">${formatNum(item.total)}</text>
+      <text x="${(padL + bw + 6).toFixed(1)}" y="${y + bh / 2 + 4}" fill="#cbd5e1" font-size="10">${formatNum(item.total)}</text>
     `;
   }).join('');
 
@@ -181,9 +198,9 @@ function renderDashboard(data) {
   breakdownTitle.textContent = brand.breakdownTitle || 'Category Breakdown';
   tableTitle.textContent = brand.tableTitle || 'Performance Table';
 
-  // Render editable KPI cards
-  kpiGrid.innerHTML = (data.kpis || []).map((k) => `
-    <article class="kpi-card">
+  // Render multi-color editable KPI cards
+  kpiGrid.innerHTML = (data.kpis || []).map((k, idx) => `
+    <article class="kpi-card ${CARD_THEMES[idx % CARD_THEMES.length]}">
       <div class="kpi-label editable" contenteditable="true" spellcheck="false" data-kpi-id="${escapeHtml(k.id)}">${escapeHtml(k.label)}</div>
       <div class="kpi-value">${escapeHtml(k.formatted)}</div>
       <div class="kpi-sub">${escapeHtml(k.subtext)}</div>
@@ -208,15 +225,23 @@ function renderDashboard(data) {
       </tr>
     </thead>
     <tbody>
-      ${bRows.map((r) => `
+      ${bRows.map((r, idx) => {
+        const color = BAR_PALETTE[idx % BAR_PALETTE.length];
+        const barW = Math.min(100, Math.max(3, Number(r.sharePct) || 0));
+        return `
         <tr>
-          <td>${escapeHtml(r.category)}</td>
+          <td><span class="cat-dot" style="background:${color}"></span>${escapeHtml(r.category)}</td>
           <td>${formatNum(r.total)}</td>
           <td>${formatNum(r.count)}</td>
           <td>${formatNum(r.average)}</td>
-          <td>${r.sharePct}%</td>
-        </tr>
-      `).join('')}
+          <td>
+            <div class="share-bar-wrap">
+              <div class="share-bar-track"><div class="share-bar-fill" style="width:${barW}%;background:${color}"></div></div>
+              <span>${r.sharePct}%</span>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')}
     </tbody>
   `;
 

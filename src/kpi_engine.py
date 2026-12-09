@@ -223,7 +223,7 @@ def parse_spreadsheet(
                 # Pick first non-dashboard sheet with the most non-empty rows
                 best_count = -1
                 for name in sheets:
-                    if name.lower() == "kpi_dashboard":
+                    if name.lower() in ("dashboard", "kpi_dashboard"):
                         continue
                     ws = wb[name]
                     cnt = sum(1 for r in ws.iter_rows(max_row=25, values_only=True) if any(r))

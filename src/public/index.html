@@ -75,7 +75,7 @@
 
       <!-- Interactive Charts Grid -->
       <div class="charts-grid">
-        <article class="panel">
+        <article class="panel panel-trend">
           <div class="panel-head">
             <h2 id="trendTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
             <span id="trendMeta" class="panel-meta"></span>
@@ -83,7 +83,7 @@
           <div id="trendChart" class="chart-canvas" aria-live="polite"></div>
         </article>
 
-        <article class="panel">
+        <article class="panel panel-breakdown">
           <div class="panel-head">
             <h2 id="breakdownTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
             <span id="breakdownMeta" class="panel-meta"></span>
@@ -93,7 +93,7 @@
       </div>
 
       <!-- Breakdown Table -->
-      <article class="panel table-panel">
+      <article class="panel panel-table table-panel">
         <div class="panel-head">
           <h2 id="tableTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
           <span class="panel-meta">Sorted by primary metric</span>
@@ -104,9 +104,9 @@
       </article>
 
       <!-- Cleaned Data Preview -->
-      <article class="panel table-panel">
+      <article class="panel panel-raw table-panel">
         <div class="panel-head">
-          <h2 class="panel-title">Cleaned Data Preview (First 15 Rows)</h2>
+          <h2 class="panel-title">Raw_Data Preview (First 15 Cleaned Rows)</h2>
           <span id="schemaMeta" class="panel-meta"></span>
         </div>
         <div class="table-scroll">
