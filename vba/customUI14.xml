@@ -1,0 +1,24 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab id="kpiStudioTab" label="KPI Studio">
+        <group id="kpiStudioGroup" label="KPI Dashboard Automation">
+          <button id="btnBuildKPIDashboard"
+                  label="Build KPI Dashboard"
+                  size="large"
+                  imageMso="ChartInsert"
+                  screentip="Auto-Build Editable KPI Dashboard"
+                  supertip="Cleans active sheet data, prompts for custom headings, and builds KPI cards, summary tables, and charts offline."
+                  onAction="RunKPIBuilderRibbon" />
+          <button id="btnRefreshKPIDashboard"
+                  label="Refresh Metrics"
+                  size="large"
+                  imageMso="RefreshAll"
+                  screentip="Refresh Existing KPI Dashboard"
+                  supertip="Recalculates KPI metrics and charts while preserving your custom dashboard title and subtitle."
+                  onAction="RefreshKPIDashboard" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

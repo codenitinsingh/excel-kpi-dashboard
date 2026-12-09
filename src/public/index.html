@@ -3,11 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Excel-KPI-Dashboard</title>
+  <title>Instant Excel-to-KPI Dashboard Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <h1>Excel-KPI-Dashboard</h1>
-  <p>End-to-end Excel-to-KPI Dashboard SaaS Platform, offline .xlam Excel Add-in, and WhatsApp automation webhook.</p>
-  <p>Running directly from local PC hardware via Cloudflare Tunnel.</p>
+  <div class="page-wrap">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">SheetPulse KPI Studio</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn ghost" href="/api/addin/download" title="Download standalone Excel Add-in with Ribbon button">
+          Download Offline Add-in (.xlam)
+        </a>
+        <button id="topSampleBtn" class="btn ghost" type="button">Try Sample Dataset</button>
+      </div>
+    </nav>
+
+    <!-- Upload Landing View -->
+    <section id="uploadSection" class="upload-hero">
+      <div class="hero-copy">
+        <span class="badge">1-Click Excel &amp; CSV Analytics • Inline Editable • VBA Macro Export</span>
+        <h1>Turn any messy spreadsheet into an interactive KPI dashboard in seconds.</h1>
+        <p>Drop an <code>.xlsx</code>, <code>.xlsm</code>, or <code>.csv</code> file below. We auto-clean blank/total rows, detect dates, categories &amp; metrics, let you edit every heading inline, and export a macro-enabled Excel report.</p>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload Excel or CSV spreadsheet">
+        <input id="fileInput" type="file" accept=".xlsx,.xlsm,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12" hidden />
+        <div class="drop-badge">XLSX / XLSM / CSV</div>
+        <h2>Drag &amp; drop your spreadsheet here</h2>
+        <p>or <span class="link-accent">browse from your computer</span> (up to 25 MB)</p>
+        <div class="hero-cta-row">
+          <button id="sampleBtn" class="btn secondary" type="button">Load Sample Sales Data</button>
+        </div>
+      </div>
+
+      <div id="uploadError" class="alert error" role="alert" hidden></div>
+    </section>
+
+    <!-- Interactive Dashboard View -->
+    <section id="dashboardSection" class="dashboard" hidden>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span id="qualityPill" class="quality-pill">Cleaned Data Ready</span>
+          <label id="sheetPickerWrap" class="sheet-picker" hidden>
+            Sheet:
+            <select id="sheetSelect"></select>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button id="shareBtn" class="btn secondary" type="button">Copy Share Link</button>
+          <button id="whatsappTestBtn" class="btn secondary" type="button">Preview WhatsApp Reply</button>
+          <button id="exportXlsxBtn" class="btn secondary" type="button">Export .xlsx</button>
+          <button id="exportXlsmBtn" class="btn primary" type="button">Download Excel + VBA (.xlsm)</button>
+          <button id="newFileBtn" class="btn ghost" type="button">New File</button>
+        </div>
+      </div>
+
+      <div id="dashAlert" class="alert" role="status" hidden></div>
+
+      <!-- Editable Branding Header -->
+      <header class="dash-banner">
+        <div class="edit-hint">Click any title, KPI label, or chart heading below to edit it before exporting</div>
+        <h1 id="dashTitle" class="editable" contenteditable="true" spellcheck="false" aria-label="Editable dashboard title"></h1>
+        <p id="dashSubtitle" class="editable subtitle" contenteditable="true" spellcheck="false" aria-label="Editable dashboard subtitle"></p>
+      </header>
+
+      <!-- KPI Cards Grid -->
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <!-- Interactive Charts Grid -->
+      <div class="charts-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h2 id="trendTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
+            <span id="trendMeta" class="panel-meta"></span>
+          </div>
+          <div id="trendChart" class="chart-canvas" aria-live="polite"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2 id="breakdownTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
+            <span id="breakdownMeta" class="panel-meta"></span>
+          </div>
+          <div id="breakdownChart" class="chart-canvas" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <!-- Breakdown Table -->
+      <article class="panel table-panel">
+        <div class="panel-head">
+          <h2 id="tableTitle" class="editable panel-title" contenteditable="true" spellcheck="false"></h2>
+          <span class="panel-meta">Sorted by primary metric</span>
+        </div>
+        <div class="table-scroll">
+          <table id="breakdownTable"></table>
+        </div>
+      </article>
+
+      <!-- Cleaned Data Preview -->
+      <article class="panel table-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Cleaned Data Preview (First 15 Rows)</h2>
+          <span id="schemaMeta" class="panel-meta"></span>
+        </div>
+        <div class="table-scroll">
+          <table id="previewTable"></table>
+        </div>
+      </article>
+    </section>
+
+    <!-- WhatsApp Preview Modal -->
+    <div id="waModal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>WhatsApp Automation Reply Preview</h3>
+          <button id="closeWaModal" class="btn ghost" type="button">Close</button>
+        </div>
+        <pre id="waPreviewText" class="wa-preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
