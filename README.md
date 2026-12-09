@@ -3,7 +3,7 @@
 Turn any messy `.xlsx`, `.xlsm`, or `.csv` spreadsheet into an interactive KPI dashboard, a formatted macro-enabled Excel report (`.xlsm`), or an automated WhatsApp reply in one click.
 
 ## Live App
-- **Live Vercel URL:** *(Updated immediately upon Vercel deployment)*
+- **Live Vercel URL:** https://excel-kpi-dashboard-indol.vercel.app
 - **GitHub Repository:** https://github.com/codenitinsingh/excel-kpi-dashboard
 
 ## Key Features
